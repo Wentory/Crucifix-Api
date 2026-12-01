@@ -8,13 +8,17 @@ This is an unofficial fan project inspired by DOORS and is not affiliated with o
 
 The main mod adds **one item**, `crucifix_api:crucifix`, with the original model, 100 durability, and a crafting recipe: four stripped logs, one diamond and two gold blocks. It appears in Tools & Utilities.
 
-**No targets are enabled by default.** The API does not automatically banish Minecraft mobs, players, or blocks. It does not add Ransom, Hijack, Honey Pot, accessories, or a Curios dependency. Integrations decide what the Crucifix can affect and what happens to each target. Published Ransom 1.2.x builds remain separate; the Ransom 1.3 development build uses this API as a required dependency.
+**No targets are enabled by default.** The API does not automatically banish Minecraft mobs, players, or blocks. It does not add Ransom, Hijack, Honey Pot, accessories, or a Curios dependency. Integrations decide what the Crucifix can affect and what happens to each target.
 
 ## For players
 
 Install the main JAR on the client and server, alongside an addon that supports the target mod. Left/right clicking with the Crucifix invokes integrations; unsupported targets cause no banishment and cost no durability. Vanilla melee hits and block breaking are suppressed. Unhandled right clicks on blocks still reach normal chest/door behavior and other mods' discovery hooks.
 
 The recipe unlocks in the recipe book when a diamond enters your inventory. It can also be viewed with a recipe viewer.
+
+## Official integrations
+
+- **Ransom in Minecraft** uses Crucifix API as a required dependency in its 1.3 development build for NeoForge 1.21.1. Published 1.2.x builds use their built-in Crucifix. [Ransom in Minecraft on GitHub](https://github.com/Wentory/Ransom-In-Minecraft)
 
 ## Connect your mod
 
