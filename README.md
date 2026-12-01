@@ -29,9 +29,11 @@ The recipe unlocks in the recipe book when a diamond enters your inventory. It c
 
 | Mod | Mod version | Minecraft | Loader | Status |
 | --- | --- | --- | --- | --- |
-| [Ransom in Minecraft](https://github.com/Wentory/Ransom-In-Minecraft) | 1.3 | 1.21.1 | NeoForge | In development · Required dependency |
+| [Ransom in Minecraft](https://github.com/Wentory/Ransom-In-Minecraft) | 1.2.2 | 1.20.1 | Forge | In development · Required dependency |
+| [Ransom in Minecraft](https://github.com/Wentory/Ransom-In-Minecraft) | 1.2.2 | 1.21.1 | NeoForge | In development · Required dependency |
+| [Ransom in Minecraft](https://github.com/Wentory/Ransom-In-Minecraft) | 1.2.2 | 26.2 | Fabric, NeoForge | In development · Required dependency |
 
-Published Ransom 1.2.x builds use their built-in Crucifix.
+Ransom 1.2.1 and earlier use their built-in Crucifix.
 
 ## Connect your mod
 
