@@ -1,6 +1,6 @@
 # Crucifix API
 
-A standalone Crucifix for **Minecraft 1.21.1 / NeoForge**, with a public Java API for integrations. Requires **Java 21**. License: MIT. Author: Wentory.
+A standalone Crucifix for Minecraft with a public Java API for integrations. License: MIT. Author: Wentory.
 
 This is an unofficial fan project inspired by DOORS and is not affiliated with or endorsed by LSPLASH. DOORS and the original Crucifix concept belong to LSPLASH.
 
@@ -10,6 +10,14 @@ The main mod adds **one item**, `crucifix_api:crucifix`, with the original model
 
 **No targets are enabled by default.** The API does not automatically banish Minecraft mobs, players, or blocks. It does not add Ransom, Hijack, Honey Pot, accessories, or a Curios dependency. Integrations decide what the Crucifix can affect and what happens to each target.
 
+## Downloads and compatibility
+
+Choose the release that matches your Minecraft version and mod loader.
+
+| Minecraft | Loader | Java | Release |
+| --- | --- | --- | --- |
+| 1.21.1 | NeoForge 21.1.242 or later in the 21.1 series | 21 | [v1.0.0](https://github.com/Wentory/Crucifix-Api/releases/tag/v1.0.0) |
+
 ## For players
 
 Install the main JAR on the client and server, alongside an addon that supports the target mod. Left/right clicking with the Crucifix invokes integrations; unsupported targets cause no banishment and cost no durability. Vanilla melee hits and block breaking are suppressed. Unhandled right clicks on blocks still reach normal chest/door behavior and other mods' discovery hooks.
@@ -18,11 +26,15 @@ The recipe unlocks in the recipe book when a diamond enters your inventory. It c
 
 ## Official integrations
 
-- **Ransom in Minecraft** uses Crucifix API as a required dependency in its 1.3 development build for NeoForge 1.21.1. Published 1.2.x builds use their built-in Crucifix. [Ransom in Minecraft on GitHub](https://github.com/Wentory/Ransom-In-Minecraft)
+| Mod | Mod version | Minecraft | Loader | Status |
+| --- | --- | --- | --- | --- |
+| [Ransom in Minecraft](https://github.com/Wentory/Ransom-In-Minecraft) | 1.3 | 1.21.1 | NeoForge | In development · Required dependency |
+
+Published Ransom 1.2.x builds use their built-in Crucifix.
 
 ## Connect your mod
 
-For a local project, put the main API JAR into your addon's `libs/` directory:
+For a local project, put the main API JAR for your Minecraft version and loader into your addon's `libs/` directory. This example uses the NeoForge 1.21.1 release:
 
 ```groovy
 dependencies {
