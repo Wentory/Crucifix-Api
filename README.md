@@ -13,6 +13,7 @@ The main mod adds **one item**, `crucifix_api:crucifix`, with the original model
 ## Downloads and compatibility
 
 Choose the release that matches your Minecraft version and mod loader.
+All versions live on the `main` branch. Each download is labeled with its Minecraft version and mod loader.
 
 | Minecraft | Loader | Java | Release |
 | --- | --- | --- | --- |
@@ -55,7 +56,7 @@ ordering="AFTER"
 side="BOTH"
 ```
 
-Import public types from `com.wentory.crucifix_api.api`. Register interactions during `FMLCommonSetupEvent.enqueueWork`. The executable example in `example-addon/` demonstrates registration, manual usage, automatic defensive use and a block interaction.
+Import public types from `com.wentory.crucifix_api.api`. On NeoForge 1.21.1, register interactions during `FMLCommonSetupEvent.enqueueWork`. The [NeoForge 1.21.1 example addon](versions/neoforge-1.21.1/example-addon) demonstrates registration, manual usage, automatic defensive use and a block interaction.
 
 ### Entity integration
 

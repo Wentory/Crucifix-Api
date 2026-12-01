@@ -33,9 +33,16 @@ tasks.named('processResources') {
 }
 
 sourceSets {
+    main {
+        java.setSrcDirs(['versions/neoforge-1.21.1/src/main/java'])
+        resources.setSrcDirs(['versions/neoforge-1.21.1/src/main/resources'])
+    }
+    test {
+        java.setSrcDirs(['versions/neoforge-1.21.1/src/test/java'])
+    }
     example {
-        java.srcDir 'example-addon/src/main/java'
-        resources.srcDir 'example-addon/src/main/resources'
+        java.srcDir 'versions/neoforge-1.21.1/example-addon/src/main/java'
+        resources.srcDir 'versions/neoforge-1.21.1/example-addon/src/main/resources'
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
