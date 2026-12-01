@@ -1,0 +1,82 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.147'
+}
+
+group = 'com.wentory'
+version = mod_version
+base.archivesName = 'crucifix-api-neoforge-1.21.1'
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+    withJavadocJar()
+}
+
+repositories { mavenLocal() }
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods {
+        crucifix_api { sourceSet(sourceSets.main) }
+    }
+}
+
+def resourceVersion = project.version.toString()
+tasks.named('processResources') {
+    inputs.property 'version', resourceVersion
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: resourceVersion }
+}
+
+sourceSets {
+    example {
+        java.srcDir 'example-addon/src/main/java'
+        resources.srcDir 'example-addon/src/main/resources'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+if (providers.gradleProperty('exampleAddon').isPresent()) {
+    neoForge.mods { crucifix_api_example { sourceSet(sourceSets.example) } }
+}
+tasks.register('exampleJar', Jar) {
+    dependsOn tasks.named('exampleClasses')
+    archiveBaseName = 'crucifix-api-example'
+    from sourceSets.example.output
+}
+
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+tasks.named('test', Test) { failOnNoDiscoveredTests = false }
+tasks.register('apiTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.wentory.crucifix_api.ApiTest'
+}
+tasks.named('check') { dependsOn tasks.named('apiTest'), tasks.named('exampleClasses') }
+tasks.withType(Javadoc).configureEach { options.addStringOption('Xdoclint:none', '-quiet') }
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = base.archivesName.get()
+            from components.java
+        }
+    }
+    repositories { maven { name = 'localBuild'; url = layout.buildDirectory.dir('repository') } }
+}
+
+tasks.register('collectMod', Copy) {
+    dependsOn tasks.named('jar'), tasks.named('check')
+    from tasks.named('jar').flatMap { it.archiveFile }
+    into rootProject.file('../builds')
+}
+tasks.named('build') { dependsOn tasks.named('collectMod') }
+
+tasks.withType(Jar).configureEach {
+    from('LICENSE') { into 'META-INF' }
+}

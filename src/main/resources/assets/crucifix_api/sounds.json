@@ -1,0 +1,13 @@
+{
+  "banish": {
+    "sounds": [
+      {
+        "name": "crucifix_api:crucifix/success",
+        "stream": false
+      }
+    ]
+  },
+  "fail": {
+    "sounds": ["crucifix_api:crucifix/fail"]
+  }
+}
