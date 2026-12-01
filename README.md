@@ -12,27 +12,6 @@ Install the main JAR on the client and server, alongside an addon that supports 
 
 The recipe unlocks in the recipe book when a diamond enters your inventory. It can also be viewed with a recipe viewer.
 
-## Build
-
-```powershell
-$env:JAVA_HOME = 'PATH_TO_JAVA_21'
-./gradlew.bat build exampleJar
-```
-
-- Main mod: `build/libs/crucifix-api-neoforge-1.21.1-1.0.0.jar`.
-- Sources and JavaDoc: corresponding `-sources.jar` and `-javadoc.jar`.
-- Main mod is also copied into the parent workspace's `builds/` folder.
-- Optional example addon: `build/libs/crucifix-api-example-1.0.0.jar`. **Do not install this example for a normal playthrough.** Its rules affect vanilla zombies and chests for testing.
-
-Local development runs:
-
-```powershell
-./gradlew.bat runClient
-./gradlew.bat -PexampleAddon runClient
-```
-
-The first run loads only the base API. The second additionally loads the separate example addon. No server EULA is automatically accepted.
-
 ## Connect your mod
 
 For a local project, put the main API JAR into your addon's `libs/` directory:
