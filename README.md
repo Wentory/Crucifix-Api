@@ -2,6 +2,10 @@
 
 A standalone Crucifix for **Minecraft 1.21.1 / NeoForge**, with a public Java API for integrations. Requires **Java 21**. License: MIT. Author: Wentory.
 
+This is an unofficial fan project inspired by DOORS and is not affiliated with or endorsed by LSPLASH. DOORS and the original Crucifix concept belong to LSPLASH.
+
+[Play DOORS on Roblox](https://www.roblox.com/games/6516141723/DOORS)
+
 The main mod adds **one item**, `crucifix_api:crucifix`, with the original model, 100 durability, and a crafting recipe: four stripped logs, one diamond and two gold blocks. It appears in Tools & Utilities.
 
 **No targets are enabled by default.** The API does not automatically banish Minecraft mobs, players, or blocks. It does not add Ransom, Hijack, Honey Pot, accessories, or a Curios dependency. Integrations decide what the Crucifix can affect and what happens to each target. Published Ransom 1.2.x builds remain separate; the Ransom 1.3 development build uses this API as a required dependency.
