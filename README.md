@@ -130,19 +130,6 @@ The standard fade supports renderers based on `LivingEntityRenderer`. Custom ren
 
 Items in `crucifix_api:crucifixes` receive the same interaction routing. Add a custom Crucifix item to that item tag if your integration provides one; the API never empties, replaces or invents an inventory slot.
 
-## Verification
-
-`build` includes API regression checks and compilation of the separate example addon. The example JAR is not included in the main JAR. Client and dedicated-server runtime behavior still needs in-game verification.
-
-Suggested manual checks:
-
-1. API alone: only the Crucifix item/recipe are added; clicking a zombie, player or chest produces no banishment and costs nothing.
-2. With the example addon: left/right click a zombie, then test the offhand; one capture, one durability cost, and an eventual removal.
-3. With the example addon: right click a chest; its inventory is preserved and a circle plays. Crouch and use in air for a separate presentation-only action.
-4. With the example addon: let a zombie attack while holding a Crucifix; the addon routes its defensive reaction through the same API.
-5. During capture, leave the world, change dimension, unload the target or stop the server. Original AI/gravity/invulnerability must be restored on cancellation/reload.
-6. Multiplayer: a second player and a player starting to track the target during capture should see the effect. Check the model and transparent circle with your shader/rendering mods.
-
 ## AI usage
 
 I used AI to write the Java code. I tested the mod, directed how it should work, and made the project icon myself.
