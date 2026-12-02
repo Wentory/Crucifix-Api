@@ -1,6 +1,6 @@
 # Crucifix API
 
-A standalone Crucifix for Minecraft with a public Java API for integrations. License: MIT. Author: Wentory.
+A standalone Crucifix for Minecraft with a public Java API for integrations.
 
 This is an unofficial fan project inspired by DOORS and is not affiliated with or endorsed by LSPLASH. DOORS and the original Crucifix concept belong to LSPLASH.
 
