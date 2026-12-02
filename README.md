@@ -10,18 +10,6 @@ The main mod adds **one item**, `crucifix_api:crucifix`, with the original model
 
 **No targets are enabled by default.** The API does not automatically banish Minecraft mobs, players, or blocks. It does not add Ransom, Hijack, Honey Pot, accessories, or a Curios dependency. Integrations decide what the Crucifix can affect and what happens to each target.
 
-## Downloads and compatibility
-
-Choose the release that matches your Minecraft version and mod loader.
-All versions live on the `main` branch. Each download is labeled with its Minecraft version and mod loader.
-
-| Minecraft | Loader | Java | Release |
-| --- | --- | --- | --- |
-| 1.20.1 | Forge 47.4.20 or later in the 47 series | 17 | [Forge JAR](https://github.com/Wentory/Crucifix-Api/releases/download/v1.0.0/crucifix-api-forge-1.20.1-1.0.0.jar) |
-| 1.21.1 | NeoForge 21.1.242 or later in the 21.1 series | 21 | [NeoForge JAR](https://github.com/Wentory/Crucifix-Api/releases/download/v1.0.0/crucifix-api-neoforge-1.21.1-1.0.0.jar) |
-| 26.2 | Fabric Loader 0.19.5 or later, with Fabric API | 25 | [Fabric JAR](https://github.com/Wentory/Crucifix-Api/releases/download/v1.0.0/crucifix-api-fabric-26.2-1.0.0.jar) |
-| 26.2 | NeoForge 26.2.0.88 or later | 25 | [NeoForge JAR](https://github.com/Wentory/Crucifix-Api/releases/download/v1.0.0/crucifix-api-neoforge-26.2-1.0.0.jar) |
-
 ## For players
 
 Install the main JAR on the client and server, alongside an addon that supports the target mod. Left/right clicking with the Crucifix invokes integrations; unsupported targets cause no banishment and cost no durability. Vanilla melee hits and block breaking are suppressed. Unhandled right clicks on blocks still reach normal chest/door behavior and other mods' discovery hooks.
