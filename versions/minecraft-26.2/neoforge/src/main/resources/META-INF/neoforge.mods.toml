@@ -6,7 +6,7 @@ license="MIT"
 modId="crucifix_api"
 version="${version}"
 displayName="Crucifix API"
-logoFile="crucifix_api.png"
+iconFile="crucifix_api.png"
 authors="Wentory"
 description='''A standalone Crucifix and a server-side integration API for other mods. No targets are banished without an integration.'''
 
