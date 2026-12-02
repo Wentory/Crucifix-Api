@@ -18,11 +18,7 @@ The recipe unlocks in the recipe book when a diamond enters your inventory. It c
 
 ## Official integrations
 
-| Mod | Minecraft | Loader | Status |
-| --- | --- | --- | --- |
-| [Ransom in Minecraft](https://github.com/Wentory/Ransom-In-Minecraft) | 1.20.1 | Forge | In development · Required dependency |
-| Ransom in Minecraft | 1.21.1 | NeoForge | In development · Required dependency |
-| Ransom in Minecraft | 26.2 | Fabric, NeoForge | In development · Required dependency |
+**Ransom in Minecraft** · [GitHub](https://github.com/Wentory/Ransom-In-Minecraft) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/ransom-a-90) · [Modrinth](https://modrinth.com/project/ransom)
 
 ## Connect your mod
 
