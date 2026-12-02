@@ -132,7 +132,7 @@ Items in `crucifix_api:crucifixes` receive the same interaction routing. Add a c
 
 ## AI usage
 
-I used AI to write the Java code. I tested the mod, directed how it should work, and made the project icon myself.
+I used AI to write the Java code. I designed and tested the mod and made its models and textures.
 
 ## Feedback and bug reports
 
