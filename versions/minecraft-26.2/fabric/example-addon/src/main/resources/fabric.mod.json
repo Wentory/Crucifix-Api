@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "crucifix_api_example",
+  "version": "1.0.0",
+  "name": "Crucifix API Example",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.wentory.crucifix_example.ExampleAddon"]
+  },
+  "depends": {
+    "crucifix_api": ">=1.0.0 <2.0.0"
+  }
+}

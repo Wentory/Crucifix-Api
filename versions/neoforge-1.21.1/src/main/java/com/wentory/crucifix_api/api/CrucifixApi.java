@@ -17,6 +17,8 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +40,27 @@ public final class CrucifixApi {
     public static void registerEntity(ResourceLocation id, int priority, EntityType<?> type, CrucifixInteraction handler) {
         register(id, priority, c -> c.target() instanceof CrucifixTarget.EntityTarget t && t.entity().getType() == type, handler);
     }
+
+    /** Register standard removal for an opted-in mob type. A success costs one durability. */
+    public static void registerBanishment(ResourceLocation id, EntityType<? extends Mob> type, BanishmentStyle style) {
+        Objects.requireNonNull(style);
+        registerEntity(id, 0, type, context -> banish(context, style));
+    }
+
+    /** Standard removal for use inside a registered handler, including one with custom conditions. */
+    public static CrucifixResult banish(CrucifixContext context, BanishmentStyle style) {
+        Objects.requireNonNull(style);
+        if (!(context.target() instanceof CrucifixTarget.EntityTarget target) || !(target.entity() instanceof Mob mob)
+                || !mob.isAlive() || mob.isRemoved() || mob.level() != context.level()) return CrucifixResult.PASS;
+        if (CrucifixBanishments.isActive(mob)) return CrucifixResult.resisted(0, 0);
+        if (style == BanishmentStyle.CIRCLE) {
+            return CrucifixBanishments.start(context, mob, BanishmentOptions.DEFAULT.withTargetAnimation(), Entity::discard)
+                    .isPresent() ? CrucifixResult.success(1, 20) : CrucifixResult.resisted(0, 0);
+        }
+        mob.discard();
+        return CrucifixResult.success(1, 20);
+    }
+
     public static void registerBlock(ResourceLocation id, int priority, Block block, CrucifixInteraction handler) {
         register(id, priority, c -> c.target() instanceof CrucifixTarget.BlockTarget t && c.level().getBlockState(t.pos()).is(block), handler);
     }

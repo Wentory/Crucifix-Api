@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.wentory.crucifix_api.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BanishmentRendererMixin",
+    "CrucifixPipelineRegistry",
+    "CrucifixRenderStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

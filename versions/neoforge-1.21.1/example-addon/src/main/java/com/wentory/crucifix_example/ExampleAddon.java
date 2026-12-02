@@ -1,6 +1,6 @@
 package com.wentory.crucifix_example;
 
-import com.wentory.crucifix_api.api.BanishmentOptions;
+import com.wentory.crucifix_api.api.BanishmentStyle;
 import com.wentory.crucifix_api.api.CrucifixApi;
 import com.wentory.crucifix_api.api.CrucifixBanishments;
 import com.wentory.crucifix_api.api.CrucifixResult;
@@ -10,7 +10,6 @@ import com.wentory.crucifix_api.api.CrucifixVisuals;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -35,11 +34,7 @@ public final class ExampleAddon {
     private static void setup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             // Replace EntityType.ZOMBIE with your mod's registered EntityType.
-            CrucifixApi.registerEntity(id("zombie"), 0, EntityType.ZOMBIE, context -> {
-                var target = (LivingEntity) ((CrucifixTarget.EntityTarget) context.target()).entity();
-                var capture = CrucifixBanishments.start(context, target, BanishmentOptions.DEFAULT, Entity::discard);
-                return capture.isPresent() ? CrucifixResult.success(1, 20) : CrucifixResult.resisted(0, 10);
-            });
+            CrucifixApi.registerBanishment(id("zombie"), EntityType.ZOMBIE, BanishmentStyle.CIRCLE);
             CrucifixApi.registerEntity(id("enderman"), 0, EntityType.ENDERMAN, context -> {
                 var target = (LivingEntity) ((CrucifixTarget.EntityTarget) context.target()).entity();
                 var capture = CrucifixBanishments.startFailure(context, target, 1);

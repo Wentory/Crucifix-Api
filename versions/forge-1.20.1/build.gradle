@@ -1,0 +1,99 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.+'
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
+plugins {
+    id 'java'
+    id 'maven-publish'
+    id 'idea'
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'org.spongepowered.mixin'
+
+version = '1.0.0'
+group = 'com.wentory'
+
+base {
+    archivesName = "crucifix-api-forge-1.20.1"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            mods {
+                'crucifix_api' {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {}
+
+        server {
+            workingDirectory project.file('run-server')
+            args '--nogui'
+        }
+    }
+}
+
+sourceSets {
+    example {
+        java.srcDir 'example-addon/src/main/java'
+        resources.srcDir 'example-addon/src/main/resources'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+if (providers.gradleProperty('exampleAddon').isPresent()) {
+    minecraft.runs.client.mods {
+        crucifix_api_example { source sourceSets.example }
+    }
+}
+
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.20'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+if (providers.gradleProperty('withRansom').isPresent()) {
+    repositories { flatDir { dirs '../../../builds' } }
+    def ransomVersion = providers.gradleProperty('ransomVersion').getOrElse('1.2.2')
+    dependencies { runtimeOnly fg.deobf("local:ransom-forge-1.20.1:${ransomVersion}") }
+}
+mixin {
+    add sourceSets.main, 'crucifix_api.refmap.json'
+    config 'crucifix_api.mixins.json'
+}
+jar {
+    manifest.attributes 'MixinConfigs': 'crucifix_api.mixins.json'
+    from('../../LICENSE') { into 'META-INF' }
+    finalizedBy 'reobfJar'
+}
+
+tasks.register('apiTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.wentory.crucifix_api.ApiTest'
+}
+tasks.named('check') { dependsOn tasks.named('apiTest'), tasks.named('exampleClasses') }

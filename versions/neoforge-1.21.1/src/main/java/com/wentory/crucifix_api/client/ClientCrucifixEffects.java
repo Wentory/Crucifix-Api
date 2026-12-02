@@ -48,6 +48,17 @@ public final class ClientCrucifixEffects {
     }
 
     /** Returns -1 when the renderer should leave the entity untouched; otherwise the capture progress 0..1. */
+    public static float targetOffset(LivingEntity entity, float partial) {
+        for (var payload : EFFECTS.values()) {
+            if (payload.failure() || !payload.fadeTarget() || !payload.target().equals(entity.getUUID())
+                    || !payload.dimension().equals(entity.level().dimension().location())) continue;
+            float age = entity.level().getGameTime() - payload.startTick() + partial;
+            if (age >= 0 && age < payload.captureTicks())
+                return CrucifixBanishmentTiming.targetOffset(age / payload.captureTicks(), entity.getBbHeight());
+        }
+        return 0;
+    }
+
     public static float progress(LivingEntity entity, float partial) {
         for (var payload : EFFECTS.values()) {
             if (!payload.fadeTarget() || !payload.target().equals(entity.getUUID())
@@ -76,7 +87,7 @@ public final class ClientCrucifixEffects {
             if (p.failure() && age >= FailureTiming.RED) {
                 if (authoredAge(p, age) >= CrucifixBanishmentTiming.MOON_FADE_START
                         && authoredAge(p, age - 1) < CrucifixBanishmentTiming.MOON_FADE_START) {
-                    MoonlightEffects.crucifixBurst(level, projectionPosition(p, age));
+                    MoonlightEffects.crucifixBurst(level, projectionPosition(p, age), true);
                 }
                 continue;
             }
@@ -85,7 +96,7 @@ public final class ClientCrucifixEffects {
             else if (age >= p.captureTicks() + 20 && age < p.captureTicks() + 50)
                 MoonlightEffects.circleStream(level, p.anchor(), MoonlightEffects.GEYSER);
             if (age == p.captureTicks() + CrucifixBanishmentTiming.MOON_FADE_START - CrucifixBanishmentTiming.CAPTURE_END)
-                MoonlightEffects.crucifixBurst(level, projectionPosition(p, age));
+                MoonlightEffects.crucifixBurst(level, projectionPosition(p, age), false);
         }
     }
 
@@ -143,7 +154,7 @@ public final class ClientCrucifixEffects {
         } finally { pose.popPose(); }
         if (age < p.captureTicks() && !p.target().equals(VisualPayload.NO_ENTITY)) {
             float breaking = p.failure() ? Mth.clamp((age - FailureTiming.CHAINS_BREAK) / 7, 0, 1) : 0;
-            if (breaking < 1) renderChains(p, chainTarget(p), pose, buffers, camera, age, tint, breaking);
+            if (breaking < 1) renderChains(p, chainTarget(p, age), pose, buffers, camera, age, tint, breaking);
         }
     }
 
@@ -177,10 +188,12 @@ public final class ClientCrucifixEffects {
         return p.projection().add(direction.add(0, 0.3, 0).scale(arrival * arrival * (3 - 2 * arrival)));
     }
 
-    private static Vec3 chainTarget(VisualPayload p) {
+    private static Vec3 chainTarget(VisualPayload p, float age) {
         for (var entity : Minecraft.getInstance().level.entitiesForRendering()) {
             if (entity.getUUID().equals(p.target()))
-                return entity.position().add(0, entity.getBbHeight() * 0.6, 0);
+                return entity.position().add(0, entity.getBbHeight() * 0.6
+                        + (!p.failure() && p.fadeTarget()
+                        ? CrucifixBanishmentTiming.targetOffset(age / p.captureTicks(), entity.getBbHeight()) : 0), 0);
         }
         return p.anchor().add(0, 1.2 * p.scale(), 0);
     }

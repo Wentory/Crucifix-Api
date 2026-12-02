@@ -17,7 +17,10 @@ All versions live on the `main` branch. Each download is labeled with its Minecr
 
 | Minecraft | Loader | Java | Release |
 | --- | --- | --- | --- |
-| 1.21.1 | NeoForge 21.1.242 or later in the 21.1 series | 21 | [v1.0.0](https://github.com/Wentory/Crucifix-Api/releases/tag/v1.0.0) |
+| 1.20.1 | Forge 47.4.20 or later in the 47 series | 17 | [Forge JAR](https://github.com/Wentory/Crucifix-Api/releases/download/v1.0.0/crucifix-api-forge-1.20.1-1.0.0.jar) |
+| 1.21.1 | NeoForge 21.1.242 or later in the 21.1 series | 21 | [NeoForge JAR](https://github.com/Wentory/Crucifix-Api/releases/download/v1.0.0/crucifix-api-neoforge-1.21.1-1.0.0.jar) |
+| 26.2 | Fabric Loader 0.19.5 or later, with Fabric API | 25 | [Fabric JAR](https://github.com/Wentory/Crucifix-Api/releases/download/v1.0.0/crucifix-api-fabric-26.2-1.0.0.jar) |
+| 26.2 | NeoForge 26.2.0.88 or later | 25 | [NeoForge JAR](https://github.com/Wentory/Crucifix-Api/releases/download/v1.0.0/crucifix-api-neoforge-26.2-1.0.0.jar) |
 
 ## For players
 
@@ -59,6 +62,16 @@ side="BOTH"
 Import public types from `com.wentory.crucifix_api.api`. On NeoForge 1.21.1, register interactions during `FMLCommonSetupEvent.enqueueWork`. The [NeoForge 1.21.1 example addon](versions/neoforge-1.21.1/example-addon) demonstrates registration, manual usage, automatic defensive use and a block interaction.
 
 ### Entity integration
+
+For a mob that should simply disappear, register its type with one line:
+
+```java
+CrucifixApi.registerBanishment(id, MyEntities.MY_MOB.get(), BanishmentStyle.CIRCLE);
+```
+
+`CIRCLE` plays the standard ritual and removes the mob at the end. `INSTANT` removes it immediately. Both cost one durability and apply a 20-tick cooldown on success. Inside a rule with custom conditions or priority, return `CrucifixApi.banish(context, style)`.
+
+For custom animations or a different outcome, call `CrucifixBanishments.start` from your own handler:
 
 ```java
 event.enqueueWork(() -> CrucifixApi.registerEntity(
@@ -106,7 +119,7 @@ Registration IDs must be unique. Higher priority runs first. Equal priorities ar
 
 Costs apply once on the server. Creative-mode durability behavior follows Minecraft. Cooldown is applied to the item type, including when the last point of durability breaks the stack. Reentrant attempts from an integration callback cannot charge or trigger the player recursively.
 
-Listen on `NeoForge.EVENT_BUS`:
+Listen on `NeoForge.EVENT_BUS` for NeoForge builds and `MinecraftForge.EVENT_BUS` for Forge builds. On Fabric, use `CrucifixEvents.USE`, `CrucifixEvents.USED`, or `CrucifixEvents.BANISHMENT`:
 
 - `CrucifixUseEvent`: cancel before any integration action or API cost.
 - `CrucifixUsedEvent`: observe the result after costs have been applied.
@@ -123,7 +136,9 @@ is released and the ordinary circle outro begins. Addons can listen for
 `CrucifixBanishmentEvent.Phase` to drive their own animations and for
 `CrucifixBanishmentEvent.End` with reason `RESISTED` to react after release.
 
-`BanishmentOptions` sets capture duration, visual outro duration, scale, freezing, protection from damage, and whether to fade the target. Defaults are 100 capture ticks and 180 visual ticks. For a cure/release that keeps the entity visible, set `fadeTarget` to `false`.
+`BanishmentOptions.DEFAULT` gives you a 100-tick capture and a 180-tick ritual. For a custom absorption animation, listen for `Phase` with stage `ABSORPTION_STARTED` and play your animation on `event.target()`. The phase fires on the server at tick 70 with the default duration, even when the built-in animation is disabled. Sync the animation to clients through your entity's usual animation system. Use `End` to clean up when the capture finishes or is interrupted.
+
+Use `BanishmentOptions.DEFAULT.withTiming(120, 200).withScale(1.25F)` to customize the ritual. Call `withTargetFrozen(false)` if your animation moves the entity itself or `withTargetAnimation()` if you want the API's built-in descent and fade.
 
 Capture is canceled if the owner dies/leaves, either participant changes dimension, or the target dies/unloads. A pre-shutdown cleanup and saved recovery marker prevent an interrupted capture from permanently leaving a mob invulnerable or without AI after reload. Captures are not resumed after a restart and do not keep chunks loaded. Addon-specific state still belongs to the addon; use the end event to clean it up.
 

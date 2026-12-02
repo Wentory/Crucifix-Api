@@ -25,7 +25,7 @@ public abstract class CrucifixBanishmentEvent extends Event {
     public static final class Start extends CrucifixBanishmentEvent implements ICancellableEvent {
         public Start(UUID id, CrucifixContext context, LivingEntity target, BanishmentOptions options) { super(id, context, target, options); }
     }
-    public enum Stage { SUCCESS_STARTED, FAILURE_STARTED, TURNED_RED, CHAINS_BROKEN }
+    public enum Stage { SUCCESS_STARTED, FAILURE_STARTED, TURNED_RED, CHAINS_BROKEN, ABSORPTION_STARTED }
 
     public static final class Phase extends CrucifixBanishmentEvent {
         private final Stage stage;

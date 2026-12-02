@@ -29,6 +29,7 @@ final class MoonlightParticle extends Particle {
     private final ParticleRenderType type;
     private final float size;
     private final MoonlightEffects.Profile profile;
+    private final boolean failure;
     private final double outwardX, outwardZ;
     private final boolean pulsing;
     private final float pulsePhase, pulseSpeed, pulseAmplitude;
@@ -36,9 +37,10 @@ final class MoonlightParticle extends Particle {
     private final float rotationSpeed;
 
     MoonlightParticle(ClientLevel level, Vec3 position, Vec3 velocity, Vec3 outward,
-                      MoonlightEffects.Profile profile) {
+                      MoonlightEffects.Profile profile, boolean failure) {
         super(level, position.x, position.y, position.z);
         this.profile = profile;
+        this.failure = failure;
         originY = position.y;
         if (profile == MoonlightEffects.GEYSER) {
             heightFadeEnd = Mth.lerp(random.nextDouble(), MoonlightEffects.GEYSER_FADE_END_MIN,
@@ -107,7 +109,7 @@ final class MoonlightParticle extends Particle {
         float px = (float) (Mth.lerp(partial, xo, x) - eye.x);
         float py = (float) (Mth.lerp(partial, yo, y) - eye.y);
         float pz = (float) (Mth.lerp(partial, zo, z) - eye.z);
-        int tint = compatiblePass ? 0x93EFFF : 0xFFFFFF;
+        int tint = failure ? 0xFF3838 : compatiblePass ? 0x93EFFF : 0xFFFFFF;
         float angle = time * rotationSpeed;
         corner(buffer, camera, -radius, -radius, px, py, pz, 0, 1, opacity, tint, angle);
         corner(buffer, camera, radius, -radius, px, py, pz, 1, 1, opacity, tint, angle);

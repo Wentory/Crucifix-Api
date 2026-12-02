@@ -7,16 +7,22 @@ public final class BanishmentVertexConsumer implements VertexConsumer {
     private final VertexConsumer delegate;
     private final float opacity;
     private final float flash;
+    private final float verticalOffset;
 
     public BanishmentVertexConsumer(VertexConsumer delegate, float progress) {
+        this(delegate, progress, 0);
+    }
+
+    public BanishmentVertexConsumer(VertexConsumer delegate, float progress, float verticalOffset) {
         this.delegate = delegate;
+        this.verticalOffset = verticalOffset;
         float p = Math.clamp((progress - 0.2F) / 0.8F, 0, 1);
         opacity = 1 - p * p * (3 - 2 * p);
         flash = Math.clamp((0.2F - progress) / 0.1F, 0, 1);
     }
 
     @Override public VertexConsumer addVertex(float x, float y, float z) {
-        delegate.addVertex(x, y, z);
+        delegate.addVertex(x, y + verticalOffset, z);
         return this;
     }
 

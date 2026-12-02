@@ -14,6 +14,19 @@ public final class CrucifixBanishmentTiming {
 
     private CrucifixBanishmentTiming() {}
 
+    /** Visual motion used for a successful capture, in world-space Y. */
+    public static float targetOffset(float progress, float height) {
+        float authoredTicks = progress * CAPTURE_END;
+        float rise = 0.6F * smooth((authoredTicks - 60) / 10);
+        float sink = smooth((authoredTicks - 70) / 30);
+        return rise - sink * (height + rise);
+    }
+
+    private static float smooth(float progress) {
+        float t = Math.max(0, Math.min(1, progress));
+        return t * t * (3 - 2 * t);
+    }
+
     public static float fade(float age, int start, int duration) {
         return 1 - Math.max(0, Math.min(1, (age - start) / duration));
     }

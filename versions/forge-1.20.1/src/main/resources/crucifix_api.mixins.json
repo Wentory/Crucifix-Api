@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "refmap": "crucifix_api.refmap.json",
+  "minVersion": "0.8",
+  "package": "com.wentory.crucifix_api.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["BanishmentRendererMixin"],
+  "injectors": {"defaultRequire": 1}
+}

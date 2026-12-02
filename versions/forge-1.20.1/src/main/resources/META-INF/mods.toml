@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="crucifix_api"
+version="1.0.0"
+displayName="Crucifix API"
+logoFile="crucifix_api.png"
+authors="Wentory"
+description='''A standalone Crucifix and a server-side integration API for other mods. No targets are banished without an integration.'''
+
+[[dependencies.crucifix_api]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.20,48)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.crucifix_api]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

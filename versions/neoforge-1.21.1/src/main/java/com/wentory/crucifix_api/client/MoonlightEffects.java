@@ -35,13 +35,13 @@ final class MoonlightEffects {
             Vec3 position = anchor.add(0, 0.12, 0).add(outward.scale(radius));
             Vec3 velocity = outward.scale(profile.outwardSpeed() * 0.15 * variation())
                     .add(0, profile.upwardSpeed() * variation(), 0);
-            spawn(level, position, velocity, outward, profile);
+            spawn(level, position, velocity, outward, profile, false);
         }
     }
 
     private static double variation() { return 0.8 + RANDOM.nextDouble() * 0.4; }
 
-    static void crucifixBurst(ClientLevel level, Vec3 center) {
+    static void crucifixBurst(ClientLevel level, Vec3 center, boolean failure) {
         for (int i = 0; i < CRUCIFIX.count(); i++) {
             double y = RANDOM.nextDouble() * 2 - 1;
             double angle = RANDOM.nextDouble() * Math.PI * 2;
@@ -49,12 +49,12 @@ final class MoonlightEffects {
             Vec3 direction = new Vec3(horizontal * Math.cos(angle), y, horizontal * Math.sin(angle));
             Vec3 position = center.add(direction.scale(0.2 * Math.cbrt(RANDOM.nextDouble())));
             Vec3 velocity = direction.scale(CRUCIFIX.outwardSpeed() * variation());
-            spawn(level, position, velocity, Vec3.ZERO, CRUCIFIX);
+            spawn(level, position, velocity, Vec3.ZERO, CRUCIFIX, failure);
         }
     }
 
-    private static void spawn(ClientLevel level, Vec3 position, Vec3 velocity, Vec3 outward, Profile profile) {
-        Minecraft.getInstance().particleEngine.add(new MoonlightParticle(level, position, velocity, outward, profile));
+    private static void spawn(ClientLevel level, Vec3 position, Vec3 velocity, Vec3 outward, Profile profile, boolean failure) {
+        Minecraft.getInstance().particleEngine.add(new MoonlightParticle(level, position, velocity, outward, profile, failure));
     }
 
 }

@@ -1,0 +1,261 @@
+package com.wentory.crucifix_api.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import com.wentory.crucifix_api.CrucifixBanishmentTiming;
+import com.wentory.crucifix_api.CrucifixMod;
+import com.wentory.crucifix_api.api.FailureTiming;
+import com.wentory.crucifix_api.network.CrucifixNetworking;
+import com.wentory.crucifix_api.network.VisualPayload;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/** Client-only presentation. Custom entity renderers may query progress() without changing server behavior. */
+public final class ClientCrucifixEffects implements ClientModInitializer {
+    private static final Map<UUID, VisualPayload> EFFECTS = new HashMap<>();
+    private static final Map<UUID, CrucifixBlockIllumination> LIGHTS = new HashMap<>();
+    private static final float RED_TRANSITION_TICKS = 30;
+    private static final float RED_AFTERGLOW_TICKS = 10;
+    private static final Identifier CHAIN = CrucifixMod.id("textures/item/crucifix/chain.png");
+    private static long lastParticleTick = Long.MIN_VALUE;
+
+
+    public static void accept(VisualPayload payload) {
+        if (!payload.active()) EFFECTS.remove(payload.id());
+        else EFFECTS.put(payload.id(), payload);
+    }
+
+    /** Returns -1 when the renderer should leave the entity untouched; otherwise the capture progress 0..1. */
+    public static float targetOffset(LivingEntity entity, float partial) {
+        for (var payload : EFFECTS.values()) {
+            if (payload.failure() || !payload.fadeTarget() || !payload.target().equals(entity.getUUID())
+                    || !payload.dimension().equals(entity.level().dimension().identifier())) continue;
+            float age = entity.level().getGameTime() - payload.startTick() + partial;
+            if (age >= 0 && age < payload.captureTicks())
+                return CrucifixBanishmentTiming.targetOffset(age / payload.captureTicks(), entity.getBbHeight());
+        }
+        return 0;
+    }
+
+    public static float progress(LivingEntity entity, float partial) {
+        for (var payload : EFFECTS.values()) {
+            if (!payload.fadeTarget() || !payload.target().equals(entity.getUUID())
+                    || !payload.dimension().equals(entity.level().dimension().identifier())) continue;
+            float age = entity.level().getGameTime() - payload.startTick() + partial;
+            if (age >= 0 && age < payload.visualTicks()) return Math.min(1, age / payload.captureTicks());
+        }
+        return -1;
+    }
+
+    private static void clear() { EFFECTS.clear(); LIGHTS.clear(); lastParticleTick = Long.MIN_VALUE; }
+
+    private static void tick() {
+        var minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) { EFFECTS.clear(); LIGHTS.clear(); return; }
+        var level = minecraft.level;
+        EFFECTS.values().removeIf(p -> !p.dimension().equals(level.dimension().identifier())
+                || level.getGameTime() - p.startTick() >= p.visualTicks());
+        LIGHTS.keySet().retainAll(EFFECTS.keySet());
+        long now = level.getGameTime();
+        if (minecraft.isPaused() || lastParticleTick == now) return;
+        lastParticleTick = now;
+        for (var p : EFFECTS.values()) {
+            long age = now - p.startTick();
+            if (age < 0) continue;
+            if (p.failure() && age >= FailureTiming.RED) {
+                if (authoredAge(p, age) >= CrucifixBanishmentTiming.MOON_FADE_START
+                        && authoredAge(p, age - 1) < CrucifixBanishmentTiming.MOON_FADE_START) {
+                    MoonlightEffects.crucifixBurst(level, projectionPosition(p, age), true);
+                }
+                continue;
+            }
+            if (age < p.captureTicks() && age % 3 == 0)
+                MoonlightEffects.circleStream(level, p.anchor(), MoonlightEffects.AMBIENT);
+            else if (age >= p.captureTicks() + 20 && age < p.captureTicks() + 50)
+                MoonlightEffects.circleStream(level, p.anchor(), MoonlightEffects.GEYSER);
+            if (age == p.captureTicks() + CrucifixBanishmentTiming.MOON_FADE_START - CrucifixBanishmentTiming.CAPTURE_END)
+                MoonlightEffects.crucifixBurst(level, projectionPosition(p, age), false);
+        }
+    }
+
+    static void render(WorldEffectFrame event) {
+        var minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) return;
+        Vec3 camera = event.getCamera().getPosition();
+        var ordered = new ArrayList<>(EFFECTS.values());
+        ordered.sort(Comparator.comparingDouble((VisualPayload p) -> camera.distanceToSqr(p.anchor())).reversed());
+        var buffers = event.buffers();
+        float partial = event.partial();
+        for (var p : ordered) {
+            if (!p.dimension().equals(minecraft.level.dimension().identifier()) || camera.distanceToSqr(p.anchor()) > 16384) continue;
+            float age = minecraft.level.getGameTime() - p.startTick() + partial;
+            if (age < 0 || age >= p.visualTicks()) continue;
+            float strength = 0.55F * Mth.clamp((age - 10) / 35, 0, 1);
+            float retreat = p.failure()
+                    ? 1 - Mth.clamp((age - FailureTiming.RED) / RED_TRANSITION_TICKS, 0, 1)
+                    : 1 - Mth.clamp((age - p.captureTicks()) / 30, 0, 1);
+            int lightColor = blendColor(0x55D2FF, 0xFF3838, failureTint(p, age));
+            if (strength > 0 && retreat > 0)
+                LIGHTS.computeIfAbsent(p.id(), id -> new CrucifixBlockIllumination())
+                        .render(p.anchor(), strength, retreat, lightColor, event.getPoseStack(), buffers, camera);
+            renderEffect(p, age, event.getPoseStack(), buffers, camera);
+        }
+    }
+
+    private static void renderEffect(VisualPayload p, float age, PoseStack pose, DeferredBuffers buffers, Vec3 camera) {
+        float authoredAge = authoredAge(p, age);
+        float redness = failureTint(p, age);
+        boolean compatible = CrucifixIrisCompatibility.useCompatibleRenderer();
+        int tint = blendColor(compatible ? 0x93EFFF : 0xFFFFFF, 0xFF3838, redness);
+        pose.pushPose();
+        try {
+            pose.translate(p.anchor().x - camera.x, p.anchor().y - camera.y + 0.04, p.anchor().z - camera.z);
+            float growth = p.scale();
+            pose.scale(growth, p.scale(), growth);
+            pose.mulPose(Axis.YP.rotationDegrees(age * 0.25F));
+            CrucifixCircleModel.INSTANCE.render(pose, buffers, authoredAge / 20, false, compatible, false, true, false, tint);
+            CrucifixCircleModel.INSTANCE.render(pose, buffers, authoredAge / 20, false, compatible, true, true, false, tint);
+        } finally { pose.popPose(); }
+        Vec3 direction = new Vec3(p.anchor().x - p.projection().x, 0, p.anchor().z - p.projection().z).normalize();
+        Vec3 projection = projectionPosition(p, age);
+        float evaporation = 1 - CrucifixBanishmentTiming.fade(authoredAge, CrucifixBanishmentTiming.MOON_FADE_START, CrucifixBanishmentTiming.MOON_FADE_TICKS);
+        pose.pushPose();
+        try {
+            pose.translate(projection.x - camera.x, projection.y - camera.y, projection.z - camera.z);
+            float scale = 0.85F * p.scale() * (1 + evaporation * 0.65F);
+            pose.scale(scale, scale, scale);
+            float yaw = (float) Math.toDegrees(Math.atan2(direction.x, direction.z));
+            pose.mulPose(Axis.YP.rotationDegrees(yaw + Mth.sin(age * 0.04F) * 12));
+            pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(age * 0.065F) * 5));
+            CrucifixProjectionModel.INSTANCE.render(pose, buffers, evaporation, blendColor(0xFFFFFF, 0xFF3838, redness));
+        } finally { pose.popPose(); }
+        if (age < p.captureTicks() && !p.target().equals(VisualPayload.NO_ENTITY)) {
+            float breaking = p.failure() ? Mth.clamp((age - FailureTiming.CHAINS_BREAK) / 7, 0, 1) : 0;
+            if (breaking < 1) renderChains(p, chainTarget(p, age), pose, buffers, camera, age, tint, breaking);
+        }
+    }
+
+    private static float authoredAge(VisualPayload payload, float age) {
+        if (age < payload.captureTicks())
+            return age / payload.captureTicks() * CrucifixBanishmentTiming.CAPTURE_END;
+        return CrucifixBanishmentTiming.CAPTURE_END
+                + (age - payload.captureTicks()) / Math.max(1, payload.visualTicks() - payload.captureTicks())
+                * (CrucifixBanishmentTiming.VISUAL_END - CrucifixBanishmentTiming.CAPTURE_END);
+    }
+
+    private static float failureTint(VisualPayload payload, float age) {
+        return payload.failure() ? ease((age - FailureTiming.RED) / RED_TRANSITION_TICKS) : 0;
+    }
+
+    private static float ease(float progress) {
+        float t = Mth.clamp(progress, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    private static int blendColor(int from, int to, float progress) {
+        int red = Math.round(Mth.lerp(progress, from >> 16 & 255, to >> 16 & 255));
+        int green = Math.round(Mth.lerp(progress, from >> 8 & 255, to >> 8 & 255));
+        int blue = Math.round(Mth.lerp(progress, from & 255, to & 255));
+        return red << 16 | green << 8 | blue;
+    }
+
+    private static Vec3 projectionPosition(VisualPayload p, float age) {
+        Vec3 direction = new Vec3(p.anchor().x - p.projection().x, 0, p.anchor().z - p.projection().z).normalize();
+        float arrival = Mth.clamp(age / 15, 0, 1);
+        return p.projection().add(direction.add(0, 0.3, 0).scale(arrival * arrival * (3 - 2 * arrival)));
+    }
+
+    private static Vec3 chainTarget(VisualPayload p, float age) {
+        for (var entity : Minecraft.getInstance().level.entitiesForRendering()) {
+            if (entity.getUUID().equals(p.target()))
+                return entity.position().add(0, entity.getBbHeight() * 0.6
+                        + (!p.failure() && p.fadeTarget()
+                        ? CrucifixBanishmentTiming.targetOffset(age / p.captureTicks(), entity.getBbHeight()) : 0), 0);
+        }
+        return p.anchor().add(0, 1.2 * p.scale(), 0);
+    }
+
+    private static void renderChains(VisualPayload p, Vec3 top, PoseStack pose,
+                                     DeferredBuffers buffers, Vec3 camera,
+                                     float age, int tint, float breaking) {
+        var type = CrucifixPipelines.unlit(CHAIN);
+        VertexConsumer consumer = buffers.getBuffer(type);
+        double segmentLength = 0.09 * 2 * 48 / 3 * p.scale();
+        float tension = p.failure()
+                ? ease((age - FailureTiming.RED) / (RED_TRANSITION_TICKS + RED_AFTERGLOW_TICKS))
+                : 0;
+        for (Vec3 anchor : CrucifixCircleModel.INSTANCE.chainAnchors(age * 0.25F)) {
+            Vec3 bottom = p.anchor().add(anchor.scale(p.scale()));
+            Vec3 delta = bottom.subtract(top);
+            double length = delta.length();
+            if (length < 0.001) continue;
+            Vec3 width = delta.cross(camera.subtract(top));
+            if (width.lengthSqr() < 0.00001) width = delta.cross(new Vec3(0, 1, 0));
+            if (width.lengthSqr() < 0.00001) width = delta.cross(new Vec3(1, 0, 0));
+            width = width.normalize().scale(0.09 * p.scale());
+            double phase = age * 0.015;
+            double uvStart = (1 - (phase - Math.floor(phase))) % 1;
+            double uvEnd = uvStart + length / segmentLength;
+            for (int segment = 0; segment < (int) Math.ceil(uvEnd); segment++) {
+                double from = Math.max(uvStart, segment);
+                double to = Math.min(uvEnd, segment + 1);
+                if (to - from <= 0.000001) continue;
+                Vec3 drift = anchor.scale(breaking * (0.1 + segment * 0.055))
+                        .add(0, -breaking * breaking * (0.1 + segment * 0.03), 0);
+                double firstProgress = (from - uvStart) * segmentLength / length;
+                double lastProgress = (to - uvStart) * segmentLength / length;
+                Vec3 first = chainPoint(top, bottom, width, firstProgress, age, anchor, tension)
+                        .add(drift).subtract(camera);
+                Vec3 last = chainPoint(top, bottom, width, lastProgress, age, anchor, tension)
+                        .add(drift).subtract(camera);
+                int color = Math.round(255 * (1 - breaking)) << 24 | tint;
+                chainVertex(consumer, pose, first.subtract(width), 0, (float) (from - segment), color);
+                chainVertex(consumer, pose, first.add(width), 1, (float) (from - segment), color);
+                chainVertex(consumer, pose, last.add(width), 1, (float) (to - segment), color);
+                chainVertex(consumer, pose, last.subtract(width), 0, (float) (to - segment), color);
+            }
+        }
+        buffers.endBatch(type);
+    }
+
+    private static Vec3 chainPoint(Vec3 top, Vec3 bottom, Vec3 width, double progress,
+                                   float age, Vec3 anchor, float tension) {
+        Vec3 point = top.lerp(bottom, progress);
+        double wave = Math.sin(age * 2.1 + progress * 10 + anchor.x * 4 + anchor.z * 3);
+        return point.add(width.scale(0.45 * tension * wave * Math.sin(Math.PI * progress)));
+    }
+
+    private static void chainVertex(VertexConsumer consumer, PoseStack pose, Vec3 point, float u, float v, int color) {
+        consumer.addVertex(pose.last().pose(), (float) point.x, (float) point.y, (float) point.z)
+                .setColor(color).setUv(u, v).setOverlay(0xA0000).setLight(0xF000F0).setNormal(pose.last(), 0, 1, 0);
+    }
+
+    @Override public void onInitializeClient() {
+        ClientPlayNetworking.registerGlobalReceiver(VisualPayload.TYPE,
+                (payload, context) -> context.client().execute(() -> accept(payload)));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
+        LevelRenderEvents.COLLECT_SUBMITS.register(context ->
+                render(new WorldEffectFrame(context.poseStack(), context.submitNodeCollector(), context.levelState())));
+        var resources = ResourceLoader.get(PackType.CLIENT_RESOURCES);
+        resources.registerReloadListener(CrucifixMod.id("circle"), CrucifixCircleModel.INSTANCE);
+        resources.registerReloadListener(CrucifixMod.id("projection"), CrucifixProjectionModel.INSTANCE);
+    }
+}

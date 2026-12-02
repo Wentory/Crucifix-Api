@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "crucifix_api",
+  "version": "1.0.0",
+  "name": "Crucifix API",
+  "icon": "crucifix_api.png",
+  "authors": [
+    "Wentory"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.wentory.crucifix_api.CrucifixMod"
+    ],
+    "client": [
+      "com.wentory.crucifix_api.client.ClientCrucifixEffects"
+    ]
+  },
+  "mixins": [
+    "crucifix_api.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

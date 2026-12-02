@@ -22,7 +22,8 @@ public abstract class BanishmentRendererMixin {
             LivingEntity entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         float progress = ClientCrucifixEffects.progress(entity, partial);
         if (progress < 0) return original;
-        return type -> new BanishmentVertexConsumer(original.getBuffer(type), progress);
+        float offset = ClientCrucifixEffects.targetOffset(entity, partial);
+        return type -> new BanishmentVertexConsumer(original.getBuffer(type), progress, offset);
     }
 
     @Inject(method = "getRenderType", at = @At("HEAD"), cancellable = true)

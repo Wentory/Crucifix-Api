@@ -55,6 +55,11 @@ public final class ApiTest {
         invalid(() -> new BanishmentOptions(100, 99, 1, true, true, true));
         invalid(() -> new BanishmentOptions(1, 10, Float.NaN, true, true, true));
         check(BanishmentOptions.DEFAULT.captureTicks() < BanishmentOptions.DEFAULT.visualTicks(), "visual outro survives capture");
+        check(!BanishmentOptions.DEFAULT.fadeTarget(), "target animation must be opt-in");
+        var options = BanishmentOptions.DEFAULT.withTiming(80, 160).withScale(1.5F)
+                .withTargetFrozen(false).withDamageProtection(false).withTargetAnimation();
+        check(options.absorptionStartTick() == 56 && options.visualTicks() == 160 && options.scale() == 1.5F
+                && !options.freezeTarget() && !options.protectTarget() && options.fadeTarget(), "named banishment settings");
     }
     private static void packets() {
         var payload = new VisualPayload(UUID.randomUUID(), ResourceLocation.withDefaultNamespace("overworld"),

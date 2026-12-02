@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="crucifix_api_example"
+version="1.0.0"
+displayName="Crucifix API Example"
+
+[[dependencies.crucifix_api_example]]
+modId="crucifix_api"
+type="required"
+versionRange="[1.0.0,2.0.0)"
+ordering="AFTER"
+side="BOTH"

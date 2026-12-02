@@ -161,6 +161,7 @@ public final class CrucifixBanishments {
         final Vec3 position;
         final VisualPayload payload;
         boolean turnedRed;
+        boolean absorptionStarted;
         boolean chainsBroken;
 
         Session(UUID id, CrucifixContext context, LivingEntity target, BanishmentOptions options, Consumer<LivingEntity> completed, boolean failure) {
@@ -182,6 +183,11 @@ public final class CrucifixBanishments {
 
         void tick() {
             long age = level.getGameTime() - payload.startTick();
+            if (!payload.failure() && !absorptionStarted && age >= options.absorptionStartTick()) {
+                absorptionStarted = true;
+                phase(CrucifixBanishmentEvent.Stage.ABSORPTION_STARTED);
+            }
+            if (SESSIONS.get(id) != this) return;
             if (payload.failure() && !turnedRed && age >= FailureTiming.RED) {
                 turnedRed = true;
                 phase(CrucifixBanishmentEvent.Stage.TURNED_RED);

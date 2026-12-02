@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="crucifix_api"
+version="${version}"
+displayName="Crucifix API"
+logoFile="crucifix_api.png"
+authors="Wentory"
+description='''A standalone Crucifix and a server-side integration API for other mods. No targets are banished without an integration.'''
+
+[[mixins]]
+config="crucifix_api.mixins.json"
+
+[[dependencies.crucifix_api]]
+modId="neoforge"
+type="required"
+versionRange="[26.2.0.88,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.crucifix_api]]
+modId="minecraft"
+type="required"
+versionRange="[26.2]"
+ordering="NONE"
+side="BOTH"
