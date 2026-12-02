@@ -8,7 +8,7 @@ This is an unofficial fan project inspired by DOORS and is not affiliated with o
 
 The main mod adds **one item**, `crucifix_api:crucifix`, with the original model, 100 durability, and a crafting recipe: four stripped logs, one diamond and two gold blocks. It appears in Tools & Utilities.
 
-**No targets are enabled by default.** The API does not automatically banish Minecraft mobs, players, or blocks. It does not add Ransom, Hijack, Honey Pot, accessories, or a Curios dependency. Integrations decide what the Crucifix can affect and what happens to each target.
+**The Crucifix requires an addon to affect targets.**
 
 ## For players
 
